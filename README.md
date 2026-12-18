@@ -1,27 +1,62 @@
 # perusalud
 
-Read and clean public Peruvian health data with [polars](https://pola.rs):
+**Turn Peru's public health files into clean, analysis-ready tables.**
+
+Peru publishes a lot of health data, but in shapes that are hard to use: hospital
+discharges and outpatient visits come as Excel workbooks whose data sit inside a hidden
+Power Pivot model, death certificates come as one large CSV with district names typed
+by hand, and population denominators come as a formatted report. `perusalud` reads
+those files and gives you tidy [polars](https://pola.rs) tables (or Parquet files for R)
+that share one district code, so they join with each other.
 
 | Source | Publisher | What you get |
 |---|---|---|
-| District population projections 2018-2026 | INEI | long table, one row per ubigeo and year |
-| SINADEF open death certificates | MINSA | one row per death, INEI ubigeo of residence and occurrence, cause chain |
-| Hospital discharges (egresos hospitalarios) 2002-2026 | MINSA (REUNIS) | one harmonised schema across both publication eras |
-| Outpatient morbidity (HIS-MINSA) | MINSA (REUNIS) | cell-level table, diagnosis and residence crosswalks, optional one row per visit |
+| District population projections 2018-2026 | INEI | one row per district (ubigeo) and year; the package can download it for you |
+| SINADEF open death certificates | MINSA | one row per death, INEI ubigeo of residence and occurrence, cleaned cause chain |
+| Hospital discharges (egresos hospitalarios) 2002-2026 | MINSA (REUNIS) | one schema across both publication workbooks |
+| Outpatient morbidity (HIS-MINSA) | MINSA (REUNIS) | cell-level table, diagnosis and residence look-ups, optional one row per visit |
 
-**perusalud ships code only, no data.** You download each file yourself from the
-official portal; the INEI workbook is the one source the package can fetch for you.
-The project is not affiliated with, endorsed by or maintained by MINSA, INEI or
-any Peruvian government body.
+**perusalud ships code only, never data.** You download each file from the official
+portal (step-by-step below). The project is not affiliated with, endorsed by or
+maintained by MINSA, INEI or any Peruvian government body.
+
+> **En español.** `perusalud` lee los archivos públicos de salud del Perú (proyecciones
+> de población del INEI, defunciones SINADEF, egresos hospitalarios y morbilidad HIS
+> del REUNIS) y los devuelve como tablas limpias con el mismo ubigeo INEI de 6 dígitos,
+> listas para unir y analizar en Python o en R. No incluye datos: cada archivo se
+> descarga del portal oficial.
+
+## What it looks like
+
+All three figures were drawn from the public workbooks with `perusalud` itself
+(`docs/make_figures.py`).
+
+![Projected population by department, 2026](docs/img/inei_population_by_department.png)
+
+*INEI projected population by department, 30 June 2026 (`read_inei_population`).*
+
+![Hospital discharges per year, 2002-2025](docs/img/egresos_discharges_per_year.png)
+
+*Hospital discharges reported to MINSA's REUNIS per year, 2002-2025, from the two
+publication workbooks joined into one schema by `clean_egresos`. The 2020 dip is the
+COVID-19 pandemic.*
+
+![Hospital discharges by ICD-10 chapter, 2016-2025](docs/img/egresos_top_icd10_chapters.png)
+
+*The ten ICD-10 chapters with most hospital discharges, 2016-2025.*
 
 ## Install
 
+`perusalud` is installed straight from GitHub:
+
 ```bash
-pip install perusalud            # INEI and SINADEF
-pip install "perusalud[cubes]"   # adds pbixray, needed for egresos and HIS
+pip install "perusalud @ git+https://github.com/EdsonAscencio/perusalud"            # INEI and SINADEF
+pip install "perusalud[cubes] @ git+https://github.com/EdsonAscencio/perusalud"     # adds egresos and HIS
 ```
 
-Python 3.10 or later.
+Python 3.10 or later. The `cubes` extra installs
+[pbixray](https://github.com/Hugoberry/pbixray), which decodes the Power Pivot model
+inside the MINSA workbooks.
 
 ## Getting the files
 
