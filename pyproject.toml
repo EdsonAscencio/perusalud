@@ -1,0 +1,45 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "perusalud"
+version = "0.1.0"
+description = "Read and clean public Peruvian health data (INEI, SINADEF, MINSA cubes)"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Edson J Ascencio", email = "edson.ascencio@upch.pe" }]
+keywords = ["peru", "public health", "minsa", "inei", "sinadef", "polars"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+]
+dependencies = [
+    "polars>=1.20",
+    "openpyxl>=3.1",
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+cubes = ["pbixray>=0.15.6", "pandas>=2.0", "pyarrow>=14"]
+dev = ["pytest>=8", "ruff>=0.6", "pandas>=2.0", "pyarrow>=14"]
+
+[project.scripts]
+perusalud = "perusalud.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/perusalud"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
