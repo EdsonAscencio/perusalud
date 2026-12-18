@@ -145,8 +145,8 @@ def canonical_place_name(expr: pl.Expr) -> pl.Expr:
     """Canonicalise a department, province or district name for matching.
 
     Removes a trailing INEI footnote marker (``" 18/"``) and periods, turns
-    the first hyphen into a space, collapses the first run of whitespace,
-    trims, strips accents, upper-cases and applies a short list of audited
+    every hyphen into a space, collapses every run of whitespace, trims,
+    strips accents, upper-cases and applies a short list of audited
     spelling aliases (`PLACE_NAME_ALIASES`). The same transform is applied
     to the INEI and SINADEF sides of the join.
 
@@ -162,8 +162,8 @@ def canonical_place_name(expr: pl.Expr) -> pl.Expr:
     out = (
         expr.str.replace(r"\s*[0-9]+/\s*$", "")
         .str.replace_all(".", "", literal=True)
-        .str.replace("-", " ", literal=True)
-        .str.replace(r"\s+", " ")
+        .str.replace_all("-", " ", literal=True)
+        .str.replace_all(r"\s+", " ")
         .str.strip_chars(" ")
         .str.normalize("NFKD")
         .str.replace_all(r"\p{M}", "")
@@ -177,10 +177,10 @@ def canonical_place_name(expr: pl.Expr) -> pl.Expr:
 def normalize_icd10(expr: pl.Expr) -> pl.Expr:
     """Upper-case an ICD-10 code and drop dots and spaces.
 
-    ``"SIN REGISTRO"``, empty strings and nulls become null.
+    ``"SIN REGISTRO"``, empty or whitespace-only strings and nulls become null.
     """
     return (
-        pl.when(expr.is_null() | expr.is_in([BLANK, ""]))
+        pl.when(expr.is_null() | expr.str.strip_chars().is_in([BLANK, ""]))
         .then(pl.lit(None, dtype=pl.Utf8))
         .otherwise(
             expr.str.replace_all(".", "", literal=True)
@@ -366,7 +366,7 @@ def clean_sinadef(
     )
     depth = pl.sum_horizontal(
         [
-            (pl.col(f"CAUSA_{x}_CIEX") != BLANK).fill_null(False).cast(pl.Int32)
+            normalize_icd10(pl.col(f"CAUSA_{x}_CIEX")).is_not_null().cast(pl.Int32)
             for x in CAUSE_LINES
         ]
     )
@@ -405,7 +405,7 @@ def clean_sinadef(
         institucion=_blank_to_null("INSTITUCION"),
         muerte_violenta=_blank_to_null("MUERTE_VIOLENTA"),
         necropsia=_blank_to_null("NECROPSIA"),
-        tipo_cdef=pl.col("TIPO_CDEF"),
+        tipo_cdef=_blank_to_null("TIPO_CDEF"),
         pais_domicilio=_blank_to_null("PAIS_DOMICILIO"),
     )
 
@@ -423,12 +423,12 @@ def sinadef_causes_long(lf: pl.LazyFrame | pl.DataFrame) -> pl.LazyFrame:
     polars.LazyFrame
         Columns ``uid``, ``orden`` (A-F), ``orden_num`` (1-6), ``ciex`` and
         ``debido_texto``, ordered by source row and line. Lines whose code is
-        ``"SIN REGISTRO"`` or missing are dropped.
+        ``"SIN REGISTRO"``, blank or missing are dropped.
     """
     lf = lf.lazy()
     check_columns(lf.collect_schema().names(), SINADEF_COLUMNS, "SINADEF")
     lines = [
-        lf.filter(pl.col(f"CAUSA_{x}_CIEX") != BLANK).select(
+        lf.filter(normalize_icd10(pl.col(f"CAUSA_{x}_CIEX")).is_not_null()).select(
             uid=pl.lit("sinadef:") + pl.col("N"),
             orden=pl.lit(x),
             orden_num=pl.lit(k, dtype=pl.Int32),

@@ -29,6 +29,10 @@ def build_parser() -> argparse.ArgumentParser:
     download = inei_actions.add_parser("download", help="download the workbook")
     download.add_argument("dest", type=Path, help="destination folder")
     download.add_argument("--page-url", default=INEI_POPULATION_PAGE)
+    download.add_argument(
+        "--name",
+        help="file name for the workbook (default: the remote file name)",
+    )
     inei_clean = inei_actions.add_parser("clean", help="workbook to long Parquet")
     inei_clean.add_argument("file", type=Path)
     inei_clean.add_argument("-o", "--output", type=Path, required=True)
@@ -103,7 +107,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     """Run the ``perusalud`` command line interface."""
     args = build_parser().parse_args(argv)
     if args.source == "inei" and args.action == "download":
-        target = download_inei_population(args.dest, page_url=args.page_url)
+        target = download_inei_population(
+            args.dest,
+            page_url=args.page_url,
+            name=args.name,
+        )
         print(f"wrote {target}")
     elif args.source == "inei":
         _write(read_inei_population(args.file), args.output)

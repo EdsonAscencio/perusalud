@@ -55,13 +55,15 @@ def _as_population(value: object) -> tuple[int | None, str | None]:
         return None, None
     if isinstance(value, int):
         return value, None
-    if isinstance(value, float) and value.is_integer():
-        return int(value), None
+    if isinstance(value, float) and abs(value - round(value)) <= 1e-6:
+        return int(round(value)), None
     text = str(value).strip()
     if not text:
         return None, None
     if re.fullmatch(r"[+-]?\d+", text):
         return int(text), None
+    if re.fullmatch(r"[+-]?\d{1,3}(?:[, \u00a0\u202f]\d{3})+", text):
+        return int(re.sub(r"[, \u00a0\u202f]", "", text)), None
     return None, text
 
 
@@ -245,6 +247,7 @@ def download_inei_population(
     page_url: str = INEI_POPULATION_PAGE,
     client: httpx.Client | None = None,
     timeout: float = 120.0,
+    name: str | None = None,
 ) -> Path:
     """Download the INEI district population workbook from gob.pe.
 
@@ -262,12 +265,21 @@ def download_inei_population(
         follows redirects is created by default.
     timeout : float
         Seconds per request when a new client is created.
+    name : str, optional
+        File name for the saved workbook. By default the remote file name.
 
     Returns
     -------
     Path
         Path of the saved workbook.
+
+    Raises
+    ------
+    ValueError
+        If `name` is not a plain file name.
     """
+    if name is not None and (not name or Path(name).name != name):
+        raise ValueError(f"name must be a plain file name, got {name!r}")
     own_client = client is None
     if client is None:
         client = httpx.Client(
@@ -279,7 +291,7 @@ def download_inei_population(
         page = client.get(page_url)
         page.raise_for_status()
         file_url = find_inei_population_url(page.text, str(page.url))
-        file_name = Path(unquote(urlparse(file_url).path)).name
+        file_name = name or Path(unquote(urlparse(file_url).path)).name
         dest = Path(dest_dir)
         dest.mkdir(parents=True, exist_ok=True)
         target = dest / file_name

@@ -6,7 +6,8 @@ UBIGEO_LEVELS = ("nacional", "departamento", "provincia", "distrito")
 
 
 def _normalize_expr(expr: pl.Expr) -> pl.Expr:
-    return expr.cast(pl.Utf8).str.strip_chars().str.replace(r"\.0+$", "").str.zfill(6)
+    text = expr.cast(pl.Utf8).str.strip_chars().str.replace(r"\.0+$", "")
+    return pl.when(text != "").then(text.str.zfill(6))
 
 
 def _level_expr(expr: pl.Expr) -> pl.Expr:
@@ -46,7 +47,8 @@ def normalize_ubigeo(x: pl.Expr | pl.Series | str | int) -> pl.Expr | pl.Series 
     Returns
     -------
     polars.Expr, polars.Series or str
-        Same kind as the input; nulls stay null.
+        Same kind as the input; nulls, empty and whitespace-only codes
+        become null.
     """
     if isinstance(x, pl.Expr):
         return _normalize_expr(x)

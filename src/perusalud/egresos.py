@@ -4,6 +4,7 @@ import polars as pl
 
 from perusalud._cubes import load_pbixray
 from perusalud.errors import SchemaError, check_columns
+from perusalud.ubigeo import normalize_ubigeo
 
 ERA_2002_2015 = "2002-2015"
 ERA_2016_2026 = "2016-2026"
@@ -290,8 +291,8 @@ def detect_egresos_era(tables: dict) -> str:
 def _source_expr(source: str | None, target: str, dtype: pl.DataType) -> pl.Expr:
     if source is None:
         return pl.lit(None, dtype=dtype).alias(target)
-    if source == "res_hab":
-        return pl.col(source).cast(pl.Utf8).str.zfill(6).alias(target)
+    if target == "ubigeo":
+        return normalize_ubigeo(pl.col(source)).alias(target)
     if source == "edad_":
         return pl.col(source).round(0).cast(pl.Int64, strict=False).alias(target)
     return pl.col(source).cast(dtype, strict=False).alias(target)
@@ -355,9 +356,13 @@ def clean_egresos(
     fact = frames["EGRESOS"]
     fact_schema = fact.collect_schema()
     for dim_name, fact_key, dim_key, prefix in EGRESOS_JOINS[detected]:
-        dim = frames[dim_name].with_columns(
-            pl.col(dim_key).cast(fact_schema[fact_key], strict=False)
-        )
+        if dim_name == "RESIDENCIA":
+            fact = fact.with_columns(normalize_ubigeo(pl.col(fact_key)))
+            dim = frames[dim_name].with_columns(normalize_ubigeo(pl.col(dim_key)))
+        else:
+            dim = frames[dim_name].with_columns(
+                pl.col(dim_key).cast(fact_schema[fact_key], strict=False)
+            )
         duplicated = (
             dim.group_by(dim_key).len().filter(pl.col("len") > 1).select(dim_key)
         )

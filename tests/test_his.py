@@ -221,3 +221,17 @@ def test_categorical_input_is_cast(his_tables) -> None:
         pl.col("sexo").cast(pl.Categorical)
     )
     assert clean_his(tables)["cells"].schema["sexo"] == pl.Utf8
+
+
+def test_integer_ubigeo_and_chapter_codes(fake_pbixray: dict) -> None:
+    fact = fact_pandas().assign(ubi_res=[160101, 10101, 160101])
+    dims = dims_pandas()
+    dims["RESIDENCIA"] = dims["RESIDENCIA"].assign(Id_Ubigueo_Inei=[160101, 10101])
+    dims["CIE X"] = dims["CIE X"].assign(COD_CAP=[1, 1, 10, 9])
+    fake_pbixray["tables"] = {HIS_FACT_TABLE: fact, **dims}
+    out = clean_his(read_his("MORBILIDAD 2024 HISMINSA.xlsx"))
+    assert out["cells"]["ubi_res"].to_list() == ["160101", "010101", "160101"]
+    assert out["residence"]["ubi_res"].to_list() == ["010101", "160101"]
+    dic = {r["cod_item"]: r for r in out["diagnoses"].iter_rows(named=True)}
+    assert dic["A90X"]["es_infeccioso"] is True
+    assert dic["I10X"]["es_infeccioso"] is False

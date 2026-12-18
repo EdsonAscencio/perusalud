@@ -195,3 +195,37 @@ def test_field_transforms() -> None:
         "85+",
         None,
     ]
+
+
+def test_blank_codes_are_not_counted(sinadef_frame: pl.DataFrame) -> None:
+    frame = sinadef_frame.head(1).with_columns(
+        CAUSA_B_CIEX=pl.lit("   "),
+        CAUSA_C_CIEX=pl.lit(" "),
+    )
+    codes = frame.select(normalize_icd10(pl.col("CAUSA_B_CIEX"))).to_series()
+    assert codes.to_list() == [None]
+    long = sinadef_causes_long(frame).collect()
+    assert long["orden"].to_list() == ["A"]
+    inei = pl.DataFrame(
+        {"ubigeo": ["150101"], "dep": ["LIMA"], "prov": ["LIMA"], "dist": ["LIMA"]}
+    )
+    out = clean_sinadef(frame, inei).collect()
+    assert out["chain_depth"].to_list() == [1]
+    assert out["underlying_last_line"].to_list() == ["J189"]
+
+
+def test_tipo_cdef_blank_becomes_null(sinadef_frame: pl.DataFrame) -> None:
+    frame = sinadef_frame.head(2).with_columns(
+        TIPO_CDEF=pl.Series(["SIN REGISTRO", "CERTIFICADO DIGITAL"])
+    )
+    inei = pl.DataFrame(
+        {"ubigeo": ["150101"], "dep": ["LIMA"], "prov": ["LIMA"], "dist": ["LIMA"]}
+    )
+    out = clean_sinadef(frame, inei).collect()
+    assert out["tipo_cdef"].to_list() == [None, "CERTIFICADO DIGITAL"]
+
+
+def test_place_name_replaces_every_hyphen_and_space_run() -> None:
+    frame = pl.DataFrame({"name": ["San  Juan-de-Lurigancho   Alto"]})
+    out = frame.select(canonical_place_name(pl.col("name"))).to_series()
+    assert out.to_list() == ["SAN JUAN DE LURIGANCHO ALTO"]

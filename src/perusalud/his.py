@@ -7,6 +7,7 @@ import polars as pl
 
 from perusalud._cubes import load_pbixray
 from perusalud.errors import SchemaError, check_columns
+from perusalud.ubigeo import normalize_ubigeo
 
 HIS_FACT_TABLE = "TRAMAHIS_CUBOS_OGEI_MORBILIDAD"
 HIS_FACT_COLUMNS = (
@@ -243,7 +244,9 @@ def his_diagnosis_dictionary(
         One row per ``cod_item`` with ``desc_cie``, ``cap_cie``,
         ``desc_cap_cie``, ``gru_cie``, ``desc_gru_cie``, ``grupo_trazador``,
         ``grupo_trazador_label``, ``dominio_trazador`` and ``es_infeccioso``
-        (ICD-10 chapter 01, a tracer group, or J00-J22 and U07).
+        (ICD-10 chapter 01, a tracer group, or J00-J22 and U07). Every code
+        that matches a taxonomy group is flagged ``es_infeccioso``, so a
+        taxonomy should list infectious tracer groups only.
     """
     check_columns(cie.columns, HIS_DIMENSION_COLUMNS["CIE X"], "HIS CIE X")
     dictionary = (
@@ -285,7 +288,14 @@ def his_diagnosis_dictionary(
         pl.Series("dominio_trazador", [m[2] for m in matches], dtype=pl.Utf8),
     ).with_columns(
         es_infeccioso=(
-            (pl.col("cap_cie") == "01")
+            (
+                pl.col("cap_cie")
+                .cast(pl.Utf8)
+                .str.strip_chars()
+                .str.replace(r"\.0+$", "")
+                .str.zfill(2)
+                == "01"
+            )
             | pl.col("grupo_trazador").is_not_null()
             | pl.col("cod_item").str.contains(INFECTIOUS_RESPIRATORY)
         ).fill_null(False)
@@ -314,7 +324,7 @@ def his_residence_geo(residencia: pl.DataFrame) -> pl.DataFrame:
     )
     return (
         residencia.select(
-            pl.col("Id_Ubigueo_Inei").cast(pl.Utf8).alias("ubi_res"),
+            normalize_ubigeo(pl.col("Id_Ubigueo_Inei")).alias("ubi_res"),
             "departamento",
             "provincia",
             "distrito",
@@ -345,8 +355,8 @@ def clean_his(
     dict of str to polars.DataFrame
         ``"cells"``: the fact table at its published grain (one row per cell,
         ``casos`` = visits, ``Atendidos`` = visits counted as attended), keys
-        as text; ``"diagnoses"``: `his_diagnosis_dictionary`; ``"residence"``:
-        `his_residence_geo`.
+        as text and ``ubi_res`` as a 6-character ubigeo; ``"diagnoses"``:
+        `his_diagnosis_dictionary`; ``"residence"``: `his_residence_geo`.
 
     Raises
     ------
@@ -367,7 +377,11 @@ def clean_his(
             for c in cells.columns
             if cells[c].dtype in (pl.Categorical, pl.Enum) or c in HIS_KEY_COLUMNS
         ]
-    ).with_columns(pl.col("casos").cast(pl.Int64), pl.col("Atendidos").cast(pl.Int64))
+    ).with_columns(
+        normalize_ubigeo(pl.col("ubi_res")),
+        pl.col("casos").cast(pl.Int64),
+        pl.col("Atendidos").cast(pl.Int64),
+    )
     over = cells.filter(pl.col("Atendidos") > pl.col("casos")).height
     if over:
         raise ValueError(f"HIS: {over} cells have more Atendidos than casos")

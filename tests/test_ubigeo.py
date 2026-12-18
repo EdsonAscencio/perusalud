@@ -35,3 +35,15 @@ def test_levels() -> None:
     assert ubigeo_level(150101) == "distrito"
     frame = pl.DataFrame({"u": ["150100"]})
     assert frame.select(ubigeo_level(pl.col("u"))).item() == "provincia"
+
+
+def test_blank_codes_become_null() -> None:
+    series = pl.Series(["", "   ", "010101", None])
+    assert normalize_ubigeo(series).to_list() == [None, None, "010101", None]
+    assert ubigeo_level(series).to_list() == [None, None, "distrito", None]
+    assert normalize_ubigeo(" ") is None
+
+
+def test_padded_codes_are_unchanged() -> None:
+    series = pl.Series(["000000", "010101", "150101", "250301"])
+    assert normalize_ubigeo(series).to_list() == series.to_list()

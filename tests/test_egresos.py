@@ -236,3 +236,35 @@ def test_missing_pbixray(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setitem(sys.modules, "pbixray", None)
     with pytest.raises(ImportError, match=r"perusalud\[cubes\]"):
         read_egresos("x.xlsx")
+
+
+def test_missing_pbixray_hint_is_github_install(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setitem(sys.modules, "pbixray", None)
+    with pytest.raises(ImportError) as info:
+        read_egresos("x.xlsx")
+    assert "git+https://github.com/EdsonAscencio/perusalud" in str(info.value)
+
+
+def test_float_residence_codes_are_normalised() -> None:
+    tables = tables_2002()
+    tables["EGRESOS"] = tables["EGRESOS"].with_columns(
+        pl.col("res_hab").cast(pl.Float64)
+    )
+    tables["RESIDENCIA"] = tables["RESIDENCIA"].with_columns(
+        ubi_inei=pl.Series(["010101", "150101"])
+    )
+    out = clean_egresos(tables).collect()
+    assert out["ubigeo"].to_list() == ["010101", "150101"]
+    assert out["res_dpto"].to_list() == ["AMAZONAS", "LIMA"]
+
+
+def test_integer_ubigeo_2016_is_normalised() -> None:
+    tables = tables_2016()
+    tables["EGRESOS"] = tables["EGRESOS"].with_columns(
+        ubigeo=pl.Series([10101, 150101, 999999])
+    )
+    out = clean_egresos(tables, granular=False).collect()
+    assert out["ubigeo"].to_list() == ["010101", "150101", "999999"]
+    assert out["res_dpto"].to_list() == ["AMAZONAS", "LIMA", None]

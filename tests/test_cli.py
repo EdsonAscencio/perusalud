@@ -19,14 +19,17 @@ def test_inei_clean(inei_xlsx: Path, tmp_path: Path, capsys) -> None:
 def test_inei_download_dispatch(tmp_path: Path, monkeypatch, capsys) -> None:
     calls = []
 
-    def fake(dest, page_url):
-        calls.append((dest, page_url))
-        return dest / "file.xlsx"
+    def fake(dest, page_url, name=None):
+        calls.append((dest, page_url, name))
+        return dest / (name or "file.xlsx")
 
     monkeypatch.setattr(cli, "download_inei_population", fake)
     cli.main(["inei", "download", str(tmp_path), "--page-url", "https://x.test/p"])
-    assert calls == [(tmp_path, "https://x.test/p")]
+    assert calls == [(tmp_path, "https://x.test/p", None)]
     assert "file.xlsx" in capsys.readouterr().out
+    cli.main(["inei", "download", str(tmp_path), "--name", "poblacion.xlsx"])
+    assert calls[-1][2] == "poblacion.xlsx"
+    assert "poblacion.xlsx" in capsys.readouterr().out
 
 
 def test_sinadef_clean(sinadef_csv: Path, inei_xlsx: Path, tmp_path: Path) -> None:

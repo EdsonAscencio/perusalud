@@ -150,3 +150,45 @@ def test_download_raises_on_http_error(tmp_path: Path) -> None:
     )
     with pytest.raises(httpx.HTTPStatusError):
         download_inei_population(tmp_path, page_url="https://x.test/p", client=client)
+
+
+def test_population_tolerates_separators_and_near_integers() -> None:
+    from perusalud.inei import _as_population
+
+    assert _as_population("1,234,567") == (1234567, None)
+    assert _as_population("1 234") == (1234, None)
+    assert _as_population("1\u00a0234") == (1234, None)
+    assert _as_population(1234.0000001) == (1234, None)
+    assert _as_population(1233.9999999) == (1234, None)
+    assert _as_population(1234.5) == (None, "1234.5")
+    assert _as_population("12,34") == (None, "12,34")
+    assert _as_population("Distrito creado en 2021") == (
+        None,
+        "Distrito creado en 2021",
+    )
+
+
+def test_download_with_name(tmp_path: Path, inei_xlsx: Path) -> None:
+    payload = inei_xlsx.read_bytes()
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith(".xlsx"):
+            return httpx.Response(200, content=payload)
+        return httpx.Response(200, text='<a href="/uploads/Pob%202018.xlsx">x</a>')
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    target = download_inei_population(
+        tmp_path,
+        page_url="https://www.gob.pe/page",
+        client=client,
+        name="poblacion.xlsx",
+    )
+    assert target == tmp_path / "poblacion.xlsx"
+    assert target.read_bytes() == payload
+    with pytest.raises(ValueError, match="file name"):
+        download_inei_population(
+            tmp_path,
+            page_url="https://www.gob.pe/page",
+            client=client,
+            name="sub/poblacion.xlsx",
+        )
