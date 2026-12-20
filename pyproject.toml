@@ -24,6 +24,11 @@ dependencies = [
     "httpx>=0.27",
 ]
 
+[project.urls]
+Homepage = "https://github.com/EdsonAscencio/perusalud"
+Issues = "https://github.com/EdsonAscencio/perusalud/issues"
+Changelog = "https://github.com/EdsonAscencio/perusalud/blob/main/CHANGELOG.md"
+
 [project.optional-dependencies]
 cubes = ["pbixray>=0.15.6", "pandas>=2.0", "pyarrow>=14"]
 dev = ["pytest>=8", "ruff>=0.6", "pandas>=2.0", "pyarrow>=14"]

@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use perusalud, please cite it as below."
+title: "perusalud: read and clean public Peruvian health data"
+type: software
+authors:
+  - family-names: Ascencio
+    given-names: Edson J
+    email: edson.ascencio@upch.pe
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/EdsonAscencio/perusalud"
+keywords:
+  - peru
+  - public health
+  - minsa
+  - inei
+  - sinadef
