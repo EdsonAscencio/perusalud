@@ -26,13 +26,20 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://github.com/EdsonAscencio/perusalud"
+Documentation = "https://edsonascencio.github.io/perusalud/"
 Issues = "https://github.com/EdsonAscencio/perusalud/issues"
 Changelog = "https://github.com/EdsonAscencio/perusalud/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 cubes = ["pbixray>=0.15.6", "pandas>=2.0", "pyarrow>=14"]
 dev = ["pytest>=8", "ruff>=0.6", "pandas>=2.0", "pyarrow>=14"]
-docs = ["matplotlib>=3.8"]
+docs = [
+    "matplotlib>=3.8",
+    "mkdocs>=1.6",
+    "mkdocs-material>=9.5",
+    "mkdocstrings[python]>=0.26",
+    "mkdocs-include-markdown-plugin>=6.2",
+]
 
 [project.scripts]
 perusalud = "perusalud.cli:main"

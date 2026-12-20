@@ -2,6 +2,8 @@
 
 [Read in English](README.md)
 
+Documentación: https://edsonascencio.github.io/perusalud/
+
 **Convierte los archivos públicos de salud del Perú en tablas limpias y listas para el
 análisis.**
 

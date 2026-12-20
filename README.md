@@ -2,6 +2,8 @@
 
 [Leer en español](README.es.md)
 
+Documentation: https://edsonascencio.github.io/perusalud/
+
 **Turn Peru's public health files into clean, analysis-ready tables.**
 
 Peru publishes a lot of health data, but in shapes that are hard to use: hospital
