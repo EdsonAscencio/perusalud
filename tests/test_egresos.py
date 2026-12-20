@@ -238,13 +238,13 @@ def test_missing_pbixray(monkeypatch: pytest.MonkeyPatch) -> None:
         read_egresos("x.xlsx")
 
 
-def test_missing_pbixray_hint_is_github_install(
+def test_missing_pbixray_hint_is_pip_install(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setitem(sys.modules, "pbixray", None)
     with pytest.raises(ImportError) as info:
         read_egresos("x.xlsx")
-    assert "git+https://github.com/EdsonAscencio/perusalud" in str(info.value)
+    assert 'pip install "perusalud[cubes]"' in str(info.value)
 
 
 def test_float_residence_codes_are_normalised() -> None:

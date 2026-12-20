@@ -20,7 +20,7 @@ from perusalud.sinadef import (
 )
 from perusalud.ubigeo import normalize_ubigeo, ubigeo_level
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 __all__ = [
     "SchemaError",

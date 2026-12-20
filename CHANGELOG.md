@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
 
+- First release on PyPI: `pip install perusalud`.
 - `canonical_place_name` now turns every hyphen into a space and collapses
   every run of whitespace; 0.1.0 replaced only the first of each, which
   mirrored an in-house quirk. Names with several hyphens or repeated spaces

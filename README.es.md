@@ -29,30 +29,26 @@ por el MINSA, el INEI ni ninguna entidad del Estado peruano.
 Las tres figuras se elaboraron a partir de los libros públicos con el propio `perusalud`
 (`docs/make_figures.py`).
 
-![Población proyectada por departamento, 2026](docs/img/inei_population_by_department.png)
+![Población proyectada por departamento, 2026](https://raw.githubusercontent.com/EdsonAscencio/perusalud/main/docs/img/inei_population_by_department.png)
 
 *Población proyectada por el INEI por departamento al 30 de junio de 2026
 (`read_inei_population`).*
 
-![Egresos hospitalarios por año, 2002-2025](docs/img/egresos_discharges_per_year.png)
+![Egresos hospitalarios por año, 2002-2025](https://raw.githubusercontent.com/EdsonAscencio/perusalud/main/docs/img/egresos_discharges_per_year.png)
 
 *Egresos hospitalarios reportados al REUNIS del MINSA por año, 2002-2025, a partir de
 los dos libros publicados, unidos en un solo esquema con `clean_egresos`. La caída de
 2020 corresponde a la pandemia de COVID-19.*
 
-![Egresos hospitalarios por capítulo CIE-10, 2016-2025](docs/img/egresos_top_icd10_chapters.png)
+![Egresos hospitalarios por capítulo CIE-10, 2016-2025](https://raw.githubusercontent.com/EdsonAscencio/perusalud/main/docs/img/egresos_top_icd10_chapters.png)
 
 *Los diez capítulos de la CIE-10 con más egresos hospitalarios, 2016-2025.*
 
 ## Instalación
 
-`perusalud` se instala directamente desde GitHub, por lo que necesitas tener
-[Git](https://git-scm.com/downloads) instalado y disponible en el `PATH`
-(`git --version` debe mostrar una versión):
-
 ```bash
-pip install "perusalud @ git+https://github.com/EdsonAscencio/perusalud"            # INEI y SINADEF
-pip install "perusalud[cubes] @ git+https://github.com/EdsonAscencio/perusalud"     # añade egresos y HIS
+pip install perusalud            # INEI y SINADEF
+pip install "perusalud[cubes]"   # añade egresos y HIS
 ```
 
 Requiere Python 3.10 o superior. Si vas a leer los libros del MINSA (egresos

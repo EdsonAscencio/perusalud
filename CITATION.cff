@@ -6,7 +6,7 @@ authors:
   - family-names: Ascencio
     given-names: Edson J
     email: edson.ascencio@upch.pe
-version: 0.1.0
+version: 0.1.1
 license: MIT
 repository-code: "https://github.com/EdsonAscencio/perusalud"
 keywords:

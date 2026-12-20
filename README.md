@@ -33,28 +33,25 @@ maintained by MINSA, INEI or any Peruvian government body.
 All three figures were drawn from the public workbooks with `perusalud` itself
 (`docs/make_figures.py`).
 
-![Projected population by department, 2026](docs/img/inei_population_by_department.png)
+![Projected population by department, 2026](https://raw.githubusercontent.com/EdsonAscencio/perusalud/main/docs/img/inei_population_by_department.png)
 
 *INEI projected population by department, 30 June 2026 (`read_inei_population`).*
 
-![Hospital discharges per year, 2002-2025](docs/img/egresos_discharges_per_year.png)
+![Hospital discharges per year, 2002-2025](https://raw.githubusercontent.com/EdsonAscencio/perusalud/main/docs/img/egresos_discharges_per_year.png)
 
 *Hospital discharges reported to MINSA's REUNIS per year, 2002-2025, from the two
 publication workbooks joined into one schema by `clean_egresos`. The 2020 dip is the
 COVID-19 pandemic.*
 
-![Hospital discharges by ICD-10 chapter, 2016-2025](docs/img/egresos_top_icd10_chapters.png)
+![Hospital discharges by ICD-10 chapter, 2016-2025](https://raw.githubusercontent.com/EdsonAscencio/perusalud/main/docs/img/egresos_top_icd10_chapters.png)
 
 *The ten ICD-10 chapters with most hospital discharges, 2016-2025.*
 
 ## Install
 
-`perusalud` is installed straight from GitHub, so [Git](https://git-scm.com/downloads)
-must be installed and on your `PATH` (`git --version` should print a version):
-
 ```bash
-pip install "perusalud @ git+https://github.com/EdsonAscencio/perusalud"            # INEI and SINADEF
-pip install "perusalud[cubes] @ git+https://github.com/EdsonAscencio/perusalud"     # adds egresos and HIS
+pip install perusalud            # INEI and SINADEF
+pip install "perusalud[cubes]"   # adds egresos and HIS
 ```
 
 Python 3.10 or later. If you will read the MINSA workbooks (hospital discharges or
